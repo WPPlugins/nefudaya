@@ -1,0 +1,723 @@
+/* ==========================================================================
+   Nefudaya — Admin styles
+   ========================================================================== */
+
+.nfy-admin .nfy-empty {
+    margin: 24px 0;
+    padding: 40px 24px;
+    background: #fff;
+    border: 1px solid #dcdcde;
+    border-radius: 6px;
+    text-align: center;
+}
+
+/* ── 一覧 ────────────────────────────────────── */
+.nfy-list {
+    margin-top: 16px;
+}
+
+.nfy-list .nfy-col-handle {
+    width: 32px;
+}
+
+.nfy-list .nfy-col-actions {
+    width: 200px;
+}
+
+.nfy-handle {
+    color: #a7aaad;
+    cursor: grab;
+}
+
+.nfy-handle:active {
+    cursor: grabbing;
+}
+
+.nfy-sort-placeholder {
+    height: 48px;
+    background: #f0f6fc;
+    outline: 2px dashed #c3c4c7;
+}
+
+.nfy-row-meta {
+    color: #787c82;
+    font-size: 11px;
+}
+
+.nfy-col-actions a {
+    margin-right: 10px;
+}
+
+.nfy-delete-link {
+    color: #b32d2e;
+}
+
+/* ステータス */
+.nfy-status {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.6;
+}
+
+.nfy-status--active {
+    background: #d5f5e3;
+    color: #14532d;
+}
+
+.nfy-status--scheduled {
+    background: #e0ecff;
+    color: #1e3a8a;
+}
+
+.nfy-status--expired {
+    background: #f0f0f1;
+    color: #646970;
+}
+
+.nfy-status--disabled {
+    background: #fdecea;
+    color: #8a1f1f;
+}
+
+/* 出力のチップ */
+.nfy-chip {
+    display: inline-block;
+    margin-right: 4px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.nfy-chip--on {
+    background: #2271b1;
+    color: #fff;
+}
+
+.nfy-chip--off {
+    background: #f0f0f1;
+    color: #a7aaad;
+}
+
+/* ── 編集画面 ────────────────────────────────── */
+.nfy-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    margin: 16px 0 0;
+    border-bottom: 1px solid #c3c4c7;
+}
+
+.nfy-tab {
+    padding: 10px 18px;
+    background: #f0f0f1;
+    border: 1px solid #c3c4c7;
+    border-bottom: none;
+    border-radius: 4px 4px 0 0;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.nfy-tab.is-active {
+    background: #fff;
+    font-weight: 600;
+    margin-bottom: -1px;
+    padding-bottom: 11px;
+}
+
+.nfy-panel {
+    display: none;
+    padding: 24px;
+    background: #fff;
+    border: 1px solid #c3c4c7;
+    border-top: none;
+}
+
+.nfy-panel.is-active {
+    display: block;
+}
+
+.nfy-panel > h2:first-of-type {
+    margin-top: 32px;
+}
+
+/* 入力欄 */
+.nfy-field {
+    margin: 0 0 16px;
+}
+
+.nfy-field__label {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 600;
+}
+
+.nfy-field .description {
+    margin-top: 4px;
+}
+
+.nfy-field--check label {
+    font-weight: normal;
+}
+
+.nfy-field-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.nfy-field-row .nfy-field {
+    flex: 1 1 180px;
+}
+
+/* ON/OFF トグル (タブ先頭の大きいもの) */
+.nfy-toggle {
+    margin: 0 0 24px;
+    padding: 12px 16px;
+    background: #f6f7f7;
+    border-left: 4px solid #2271b1;
+}
+
+.nfy-toggle__label {
+    font-size: 14px;
+}
+
+/* 「オフ | オン」の 2 分割スイッチ.
+   素の checkbox は小さく、オンかどうかが一目で分からないと指摘された
+   (2026-09-15)。LiteSpeed Cache と同じ、選ばれている側を塗る 2 枚のボタン。
+   中身は checkbox (視覚的に隠すだけ。display:none にするとキーボードで
+   触れなくなる)。Kukuriya の管理画面と同じ見た目に揃えてある。 */
+.nfy-switch {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    overflow: hidden;
+    vertical-align: middle;
+    background: #fff;
+    border: 1px solid #8c8f94;
+    border-radius: 3px;
+}
+
+.nfy-switch__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.nfy-switch__opt {
+    min-width: 3.6em;
+    padding: 0 12px;
+    font-size: 13px;
+    line-height: 28px;
+    color: #1d2327;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+}
+
+.nfy-switch__opt--on {
+    border-left: 1px solid #8c8f94;
+}
+
+.nfy-switch__opt:hover {
+    background: #f0f0f1;
+}
+
+.nfy-switch__input:not(:checked) ~ .nfy-switch__opt--off,
+.nfy-switch__input:checked ~ .nfy-switch__opt--on {
+    color: #fff;
+    font-weight: 600;
+    background: #2271b1;
+    cursor: default;
+}
+
+.nfy-switch__input:focus-visible ~ .nfy-switch__opt {
+    box-shadow: inset 0 0 0 2px #72aee6;
+}
+
+.nfy-switch__input:disabled ~ .nfy-switch__opt {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* スイッチ + 文言. 当たり判定は文言までで、行いっぱいにはしない. */
+.nfy-switch-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.nfy-switch-list {
+    display: grid;
+    gap: 8px;
+}
+
+.nfy-toggle__note {
+    display: block;
+    margin-top: 4px;
+    color: #646970;
+    font-size: 12px;
+}
+
+/* 画像欄.
+   URL の欄とボタンを横に並べるが、狭いところ (記事のメタボックス等) では
+   ボタンが次の行へ落ちるようにする。1 行に詰め込むと URL の欄が
+   数十 px まで潰れて使えない (2026-09-13 に指摘された)。 */
+.nfy-image-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.nfy-image-row .nfy-image-url {
+    /* 260px を切ったら折り返す. min-width: 0 が無いと入力欄が縮まず溢れる. */
+    flex: 1 1 260px;
+    min-width: 0;
+}
+
+/* 配色の見本. 実物の front.css を読んでいるのでトークンがそのまま効く.
+
+   🔴 タブに見せないこと. 以前は左右を隙間なく並べ、片方だけ暗くしていたので
+   「押せるタブ」に見えていた (2026-09-13 に指摘された). 間を空け、両方の角を
+   丸め、見出しを別に置いて「見本」だと分かる形にする. */
+.nfy-scheme-preview__caption {
+    margin: 0 0 6px;
+    font-size: 12px;
+    color: #646970;
+}
+
+.nfy-scheme-preview {
+    display: flex;
+    gap: 10px;
+    margin: 0 0 24px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: default;
+}
+
+.nfy-scheme-preview__face {
+    flex: 1 1 50%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 6px;
+    border: 1px solid #dcdcde;
+}
+
+/* アクセント色は面ごとに違うので、丸で添えて分かるようにする. */
+.nfy-scheme-preview__chip {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    flex: 0 0 auto;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .12);
+}
+
+.nfy-scheme-preview__dark {
+    background: var(--nfy-d-bg);
+    color: var(--nfy-d-fg);
+}
+
+.nfy-scheme-preview__dark .nfy-scheme-preview__chip {
+    background: var(--nfy-accent);
+}
+
+.nfy-scheme-preview__light {
+    background: var(--nfy-l-bg);
+    color: var(--nfy-l-fg);
+}
+
+.nfy-scheme-preview__light .nfy-scheme-preview__chip {
+    background: var(--nfy-l-accent);
+}
+
+/* ── くり返し ────────────────────────────────── */
+.nfy-repeater__rows {
+    margin-bottom: 8px;
+}
+
+.nfy-coupon-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.nfy-coupon-row input {
+    flex: 1 1 auto;
+}
+
+.nfy-coupon-row .nfy-coupon-code-input {
+    flex: 0 0 140px;
+    font-family: Menlo, Consolas, monospace;
+}
+
+.nfy-row-remove,
+.nfy-item-remove {
+    color: #b32d2e;
+    font-size: 18px;
+    line-height: 1;
+    text-decoration: none;
+}
+
+/* 一覧の行 */
+.nfy-item-panel {
+    margin-bottom: 8px;
+    background: #fff;
+    border: 1px solid #dcdcde;
+    border-radius: 4px;
+}
+
+/* ── 折りたたみ見出しの開閉 ─────────────────────
+   閉じた行が縦に並ぶと、どれを開いているか位置だけでは分からない。
+   矢印の向きだけに頼らず、色と左端の帯の両方で示す (Kukuriya 準拠)。
+
+     開いている  地 #f0f6fc / 左帯 #3858e9 (WP の青)
+     閉じている  地 #f6f7f9 / 左帯 #dcdcde (淡い灰)
+
+   左帯は開閉で同じ太さ (4px) にする。太さを変えると文字の位置がずれる。
+   「商品」と「セクション見出し」の区別は左帯ではなく種別の札で示す。
+   左帯を種別に使うと、開閉の合図と競合して読めなくなる。 */
+.nfy-item-header {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 10px 12px;
+    cursor: pointer;
+    background: #f6f7f9;
+    box-shadow: inset 4px 0 0 #dcdcde;
+    transition: background .15s;
+}
+
+.nfy-item-header:hover {
+    background: #eef0f2;
+}
+
+.nfy-item-panel.is-open > .nfy-item-header {
+    background: #f0f6fc;
+    box-shadow: inset 4px 0 0 #3858e9;
+    color: #1e1e1e;
+}
+
+.nfy-item-panel.is-open > .nfy-item-header .nfy-item-title {
+    font-weight: 700;
+}
+
+/* 種別の札. 商品は灰、セクション見出しは青. */
+.nfy-item-kind {
+    padding: 1px 8px;
+    background: #f0f0f1;
+    border-radius: 3px;
+    color: #646970;
+    font-size: 11px;
+    border: 1px solid #e0e0e2;
+}
+
+.nfy-item-panel--section .nfy-item-kind {
+    background: #e7f0fa;
+    border-color: #c9dcf0;
+    color: #2c5a86;
+}
+
+.nfy-item-title {
+    flex: 1 1 auto;
+    font-weight: 600;
+}
+
+.nfy-item-body {
+    display: none;
+    padding: 0 16px 16px;
+    border-top: 1px solid #f0f0f1;
+}
+
+.nfy-item-panel.is-open .nfy-item-body {
+    display: block;
+    padding-top: 16px;
+}
+
+.nfy-repeater-actions {
+    margin-top: 12px;
+}
+
+/* ── ショートコードの札 ────────────────────────
+   押すとクリップボードへ入る。押せるものだと分かるように、
+   枠と手の形のカーソルを付ける。押したあとは色と文字で伝える。 */
+.nfy-field--shortcode {
+    margin: -8px 0 18px;
+}
+
+.nfy-code {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 12px;
+    background: #f6f7f9;
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+}
+
+.nfy-code:hover {
+    background: #eef0f2;
+    border-color: #8c8f94;
+}
+
+.nfy-code__text {
+    background: none;
+    padding: 0;
+    font-size: 13px;
+    color: #1e1e1e;
+}
+
+.nfy-code__hint {
+    font-size: 11px;
+    color: #2271b1;
+    border-left: 1px solid #dcdcde;
+    padding-left: 10px;
+}
+
+.nfy-code.is-copied {
+    background: #edfaef;
+    border-color: #68de7c;
+}
+
+.nfy-code.is-copied .nfy-code__hint {
+    color: #1a7f2e;
+    font-weight: 600;
+}
+
+/* 一覧の表の中。ラベルの下に潜り込ませる余白は要らないので戻し、
+   行の高さが伸びないよう一回り小さくする。 */
+.nfy-list .nfy-field--shortcode {
+    margin: 0;
+}
+
+.nfy-list .nfy-code {
+    padding: 4px 9px;
+    gap: 8px;
+}
+
+.nfy-list .nfy-code__text {
+    font-size: 12px;
+}
+
+.nfy-list .nfy-code__hint {
+    padding-left: 8px;
+}
+
+/* ── 大きさのスライダー ──────────────────────────
+   数字の欄の隣につまみを置く。つまみは 20px の丸で、押している間は
+   ひと回り大きくなる。小さいつまみは掴み損ねるので細くしない。
+
+   塗り (左側が濃くなる部分) は JS が --nfy-size-fill に % を入れて、
+   要素の背景で描く。-webkit-slider-runnable-track に背景を敷くやり方だと
+   Firefox と食い違うため、track ではなく input 自体に置く。
+
+   空 = 「上位の設定に従う」の欄では、つまみを薄くして
+   「いまは自分で決めていない」と分かるようにする (.is-inherited)。 */
+.nfy-size {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.nfy-size .nfy-size-input {
+    width: 72px;
+    text-align: right;
+}
+
+.nfy-size__suffix {
+    color: #646970;
+    margin-left: -4px;
+}
+
+.nfy-size__range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 170px;
+    height: 20px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    /* JS が入れる. 既定はまん中. */
+    --nfy-size-fill: 50%;
+}
+
+/* 溝. 塗った部分と残りを 1 枚のグラデーションで描く. */
+.nfy-size__range::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 3px;
+    background:
+        linear-gradient(90deg, #3858e9 0 var(--nfy-size-fill), #dcdcde var(--nfy-size-fill) 100%);
+}
+
+.nfy-size__range::-moz-range-track {
+    height: 6px;
+    border-radius: 3px;
+    background:
+        linear-gradient(90deg, #3858e9 0 var(--nfy-size-fill), #dcdcde var(--nfy-size-fill) 100%);
+}
+
+/* つまみ. 白丸に青い縁。影で溝から浮かせる. */
+.nfy-size__range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    margin-top: -7px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid #3858e9;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+    transition: transform .12s ease, box-shadow .12s ease;
+}
+
+.nfy-size__range::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid #3858e9;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+    transition: transform .12s ease, box-shadow .12s ease;
+}
+
+.nfy-size__range:hover::-webkit-slider-thumb {
+    transform: scale(1.12);
+}
+
+.nfy-size__range:hover::-moz-range-thumb {
+    transform: scale(1.12);
+}
+
+.nfy-size__range:active::-webkit-slider-thumb {
+    transform: scale(1.2);
+    box-shadow: 0 2px 8px rgba(56, 88, 233, .45);
+}
+
+.nfy-size__range:active::-moz-range-thumb {
+    transform: scale(1.2);
+    box-shadow: 0 2px 8px rgba(56, 88, 233, .45);
+}
+
+.nfy-size__range:focus-visible {
+    outline: 2px solid #3858e9;
+    outline-offset: 4px;
+    border-radius: 3px;
+}
+
+/* 上位の設定に従っているとき. 自分で決めていないことを薄さで示す. */
+.nfy-size.is-inherited .nfy-size__range::-webkit-slider-thumb {
+    background: #f6f7f9;
+    border-color: #a7aaad;
+}
+
+.nfy-size.is-inherited .nfy-size__range::-moz-range-thumb {
+    background: #f6f7f9;
+    border-color: #a7aaad;
+}
+
+.nfy-size.is-inherited .nfy-size__range::-webkit-slider-runnable-track {
+    background:
+        linear-gradient(90deg, #c3c4c7 0 var(--nfy-size-fill), #e6e7e8 var(--nfy-size-fill) 100%);
+}
+
+.nfy-size.is-inherited .nfy-size__range::-moz-range-track {
+    background:
+        linear-gradient(90deg, #c3c4c7 0 var(--nfy-size-fill), #e6e7e8 var(--nfy-size-fill) 100%);
+}
+
+.nfy-size__reset {
+    background: none;
+    border: none;
+    padding: 2px 4px;
+    color: #2271b1;
+    font-size: 12px;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.nfy-size__reset:disabled {
+    color: #a7aaad;
+    cursor: default;
+    text-decoration: none;
+}
+
+/* 記事のメタボックスは幅が狭いので、つまみを 1 段下に落とす. */
+.nfy-meta .nfy-size__range {
+    width: 100%;
+    flex: 1 1 150px;
+}
+
+/* ── メタボックス ──────────────────────────────
+   記事の下に置くので、幅に応じて段組みにする。サイドバーに入れていた頃は
+   欄が縦に長すぎ、横にも溢れていた (2026-09-13 に指摘された)。 */
+.nfy-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 0 20px;
+    align-items: start;
+}
+
+.nfy-meta > p {
+    margin: 10px 0;
+    /* これが無いと grid の列が中身の幅まで広がって溢れる. */
+    min-width: 0;
+}
+
+.nfy-meta > p.nfy-meta-full {
+    grid-column: 1 / -1;
+}
+
+.nfy-meta label {
+    display: inline-block;
+    margin-bottom: 3px;
+    font-weight: 600;
+}
+
+.nfy-meta .description {
+    display: block;
+    margin-top: 3px;
+    color: #646970;
+    font-size: 12px;
+}
+
+/* 記事のメタボックスでは、URL の欄とボタンを必ず別の行にする.
+   広い画面だと 1 行に戻ってしまい、URL が長いと読みづらい
+   (2026-09-13 の指定). キャンペーン編集の商品行は横並びのままでよい. */
+.nfy-meta .nfy-image-row .nfy-image-url {
+    flex: 1 1 100%;
+}
+
+.nfy-meta input[type="text"],
+.nfy-meta input[type="url"],
+.nfy-meta input[type="datetime-local"],
+.nfy-meta select {
+    max-width: 100%;
+}
+
+.nfy-meta-notice {
+    padding: 8px 10px;
+    background: #f0f6fc;
+    border-left: 4px solid #72aee6;
+    font-size: 12px;
+}
+
+.nfy-meta-scale input {
+    width: 70px;
+}
