@@ -400,6 +400,43 @@
 		return !! parseInt( places[ place ], 10 );
 	}
 
+	var pageThumbCache;
+
+	/**
+	 * 開いている記事本体のアイキャッチ. 単一記事でなければ null.
+	 *
+	 * ヘッダーのスライダーを拾ってしまわないよう、本文側から先に探す.
+	 * テーマごとに器の名前が違うので、よくあるものを順に当てる.
+	 *
+	 * @return {?Element}
+	 */
+	function currentPageThumb() {
+		if ( undefined !== pageThumbCache ) {
+			return pageThumbCache;
+		}
+
+		pageThumbCache = null;
+
+		if ( ! ( parseInt( cfg.currentPostId, 10 ) || 0 ) ) {
+			return pageThumbCache;
+		}
+
+		var main = null;
+		var mains = [ 'main', '[role="main"]', '.l-mainContent', '#main', '#primary', '#content', '.site-main', '.entry-content' ];
+
+		for ( var m = 0; m < mains.length && ! main; m++ ) {
+			try {
+				main = document.querySelector( mains[ m ] );
+			} catch ( e ) {
+				main = null;
+			}
+		}
+
+		pageThumbCache = pickThumb( main || document ) || pickThumb( document );
+
+		return pageThumbCache;
+	}
+
 	/**
 	 * 1 記事ぶんのサムネイルをページ中から集める.
 	 *
@@ -433,51 +470,48 @@
 			found.push( el );
 		}
 
+		// 開いている記事本体のアイキャッチ. よその記事のスタンプはここに付けない.
+		var pageThumb = currentPageThumb();
+
 		// いま開いている記事は、記事本体のアイキャッチも対象にする.
 		// SWELL は単一記事の記事要素に post-{ID} クラスを付けないので、
 		// コンテナ経由では自分自身のアイキャッチに辿り着けない
 		// (2026-09-11 に テストサイト の実機で判明).
-		if ( isCurrent ) {
-			// ヘッダーのスライダーを拾ってしまわないよう、本文側から先に探す.
-			// テーマごとに器の名前が違うので、よくあるものを順に当てる.
-			var main = null;
-			var mains = [ 'main', '[role="main"]', '.l-mainContent', '#main', '#primary', '#content', '.site-main', '.entry-content' ];
+		if ( isCurrent && pageThumb ) {
+			ownThumb = pageThumb;
+			add( pageThumb );
+		}
 
-			for ( var m = 0; m < mains.length && ! main; m++ ) {
-				try {
-					main = document.querySelector( mains[ m ] );
-				} catch ( e ) {
-					main = null;
-				}
+		/** よその記事のサムネイルとして足す. 開いている記事のアイキャッチは外す. */
+		function addOther( el ) {
+			if ( el && ! isCurrent && el === pageThumb ) {
+				return;
 			}
-
-			var own = pickThumb( main || document ) || pickThumb( document );
-
-			if ( own ) {
-				ownThumb = own;
-				add( own );
-			}
+			add( el );
 		}
 
 		if ( postId ) {
 			each( document.querySelectorAll( '.post-' + postId + ', #post-' + postId ), function ( container ) {
-				add( pickThumb( container ) );
+				addOther( pickThumb( container ) );
 			} );
 		}
 
 		if ( postUrl ) {
 			each( document.querySelectorAll( 'a[href="' + postUrl + '"]' ), function ( link ) {
+				// 🔴 本文の文中リンクは一覧のカードに入っていないので、closest( 'article' ) が
+				// 記事全体を返し、開いている記事のアイキャッチに別の記事のスタンプが付いた
+				// (2026-10-16、PHYSCE の記事に UGREEN の記事のクーポンが出た). addOther で外す.
 				var card = link.closest( 'li' )
 					|| link.closest( 'article' )
 					|| link.closest( '.p-postList__item' )
 					|| link.closest( 'div' );
 
 				if ( card ) {
-					add( pickThumb( card ) );
+					addOther( pickThumb( card ) );
 				}
 
 				// リンク自身がサムネイルを含んでいることもある.
-				add( pickThumb( link ) );
+				addOther( pickThumb( link ) );
 			} );
 		}
 

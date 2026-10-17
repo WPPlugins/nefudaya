@@ -26,6 +26,17 @@ class Nefudaya_Repository {
 	const SETTINGS_OPTION = 'nefudaya_settings';
 
 	/**
+	 * 編集画面が送ってこないことがある塊. 送られなかったときは保存済みの値を残す.
+	 *
+	 * - `showcase`: セール一覧は 2026-09-13 に独立したので、キャンペーンの編集画面は送ってこない
+	 *   (旧い版へ戻せる状態を保つ).
+	 * - `kukuriya`: 「商品カード」タブは Kukuriya Pro が有効なときだけ描く. Pro を止めている間に
+	 *   保存すると、バッジ・カウントダウンの設定が既定値に戻っていた (1.2.1 で直した).
+	 *   タブには常に送られるテキスト欄があるので、タブを描いたときは必ず届く.
+	 */
+	const KEPT_WHEN_ABSENT = array( 'showcase', 'kukuriya' );
+
+	/**
 	 * 全キャンペーン (保存順).
 	 *
 	 * @return array[]
@@ -153,16 +164,19 @@ class Nefudaya_Repository {
 	public static function save( $campaign ) {
 		$all = self::all();
 
-		// 🔴 セール一覧は 2026-09-13 に独立したので、キャンペーンの編集画面は
-		// `showcase` を送ってこない. そのまま sanitize に通すと、キャンペーンを
-		// 開いて保存しただけで旧データが空になる. 送られてこなかったときは
-		// 保存済みの値を残す (旧い版へ戻せる状態を保つ).
-		if ( is_array( $campaign ) && ! isset( $campaign['showcase'] ) && ! empty( $campaign['id'] ) ) {
+		// 🔴 送られてこなかった塊をそのまま sanitize に通すと、キャンペーンを
+		// 開いて保存しただけで既定値に戻る. 保存済みの値を残す (KEPT_WHEN_ABSENT).
+		if ( is_array( $campaign ) && ! empty( $campaign['id'] ) ) {
 			foreach ( $all as $existing ) {
-				if ( $existing['id'] === (string) $campaign['id'] ) {
-					$campaign['showcase'] = $existing['showcase'];
-					break;
+				if ( $existing['id'] !== (string) $campaign['id'] ) {
+					continue;
 				}
+				foreach ( self::KEPT_WHEN_ABSENT as $key ) {
+					if ( ! isset( $campaign[ $key ] ) ) {
+						$campaign[ $key ] = $existing[ $key ];
+					}
+				}
+				break;
 			}
 		}
 

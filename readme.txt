@@ -4,7 +4,7 @@ Tags: sale, coupon, notification bar, countdown, affiliate
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -95,6 +95,10 @@ Yes, but it is not required. The two work together in two separate ways:
 
 == Changelog ==
 
+= 1.2.1 =
+* Fixed: when a post linked to another post in its text, the other post's stamp could appear on the featured image of the post being read. Stamps from other posts now appear only on their own cards in post lists and related posts.
+* Fixed: saving a campaign while Kukuriya Pro was inactive reset its product card settings (badge, countdown, target store). They are now kept.
+
 = 1.2.0 =
 * Changed: every name the plugin stores or registers now starts with `nefudaya_` (options, post meta, transients, admin actions, script data). The shortcodes are now `[nefudaya_cta]` and `[nefudaya_showcase]`.
 * Removed: the importer for the three earlier in-house plugins, its admin notice, and the `[sale_cta]` / `[sale_showcase]` aliases.
@@ -117,6 +121,9 @@ Yes, but it is not required. The two work together in two separate ways:
 * Campaigns can be targeted at specific post IDs.
 
 == Upgrade Notice ==
+
+= 1.2.1 =
+Stops a post from showing another post's stamp on its own featured image, and keeps product card settings when a campaign is saved without Kukuriya Pro.
 
 = 1.2.0 =
 Shortcodes are renamed to `[nefudaya_cta]` and `[nefudaya_showcase]`, and stored settings use new names.
