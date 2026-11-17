@@ -177,7 +177,7 @@ class Nefudaya_Admin {
 			<?php self::notice(); ?>
 
 			<p class="description">
-				<?php esc_html_e( 'One campaign feeds all four outputs. Drag rows to change the order — when more than one campaign matches a post, the one nearer the top wins for the bar and the stamp.', 'nefudaya' ); ?>
+				<?php esc_html_e( 'One campaign feeds all four outputs. When campaigns overlap, narrower targets come first, then the list order.', 'nefudaya' ); ?>
 			</p>
 
 			<?php if ( empty( $campaigns ) ) : ?>

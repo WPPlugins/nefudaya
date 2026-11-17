@@ -33,8 +33,15 @@ class Nefudaya_Repository {
 	 * - `kukuriya`: 「商品カード」タブは Kukuriya Pro が有効なときだけ描く. Pro を止めている間に
 	 *   保存すると、バッジ・カウントダウンの設定が既定値に戻っていた (1.2.1 で直した).
 	 *   タブには常に送られるテキスト欄があるので、タブを描いたときは必ず届く.
+	 * - `coyomi`: 「公開カレンダー」タブは Coyomi が有効なときだけ描く. トグルは隠しの 0 を
+	 *   必ず送るので、タブを描いたときは必ず届く.
 	 */
-	const KEPT_WHEN_ABSENT = array( 'showcase', 'kukuriya' );
+	const KEPT_WHEN_ABSENT = array( 'showcase', 'kukuriya', 'coyomi' );
+
+	/**
+	 * キャンペーンを保存したときに発火する action (公開の約束. 設計書 §8.7).
+	 */
+	const SAVED_ACTION = 'nefudaya_campaigns_saved';
 
 	/**
 	 * 全キャンペーン (保存順).
@@ -100,22 +107,38 @@ class Nefudaya_Repository {
 	}
 
 	/**
-	 * 記事に当たる有効なキャンペーン (保存順).
+	 * 記事に当たる有効なキャンペーン (当て先が狭い順、同順位は保存順).
 	 *
 	 * @param WP_Post|null $post 判定する記事.
 	 * @param int|null     $now  判定時刻の UTC epoch.
 	 * @return array[]
 	 */
 	public static function matching( $post = null, $now = null ) {
-		$out = array();
+		$out   = array();
+		$index = 0;
 
 		foreach ( self::live( $now ) as $campaign ) {
 			if ( Nefudaya_Targeting::matches( $campaign, $post ) ) {
-				$out[] = $campaign;
+				$out[] = array(
+					'campaign' => $campaign,
+					'priority' => Nefudaya_Targeting::priority( $campaign ),
+					'index'    => $index,
+				);
 			}
+			++$index;
 		}
 
-		return $out;
+		usort(
+			$out,
+			static function ( $a, $b ) {
+				if ( $a['priority'] === $b['priority'] ) {
+					return $a['index'] <=> $b['index'];
+				}
+				return $a['priority'] <=> $b['priority'];
+			}
+		);
+
+		return array_column( $out, 'campaign' );
 	}
 
 	/**
@@ -151,6 +174,20 @@ class Nefudaya_Repository {
 
 		// 対象条件が変わった可能性があるので走査結果を捨てる.
 		Nefudaya_Targeting::flush_cache();
+
+		/**
+		 * キャンペーンを保存した.
+		 *
+		 * 🔴 公開の約束 (設計書 §8.7). 名前と引数を変えない. Kukuriya Pro が商品カードの
+		 * ページキャッシュを消すのに使い、本プラグインも Coyomi へ作り直しを頼むのに使う.
+		 *
+		 * 保存・削除・複製・並べ替え・有効の切り替えは、どれもここを 1 回だけ通る.
+		 * 中身が変わっていなくても呼ぶ. 本プラグインの停止では呼ばない.
+		 *
+		 * @param array[] $campaigns 保存した後の全キャンペーン (サニタイズ済み・保存順).
+		 */
+		// 名前は self::SAVED_ACTION と同じ. 検査がフック名を読めるよう、ここだけは文字列で書く.
+		do_action( 'nefudaya_campaigns_saved', $out );
 
 		return $out;
 	}
@@ -193,9 +230,8 @@ class Nefudaya_Repository {
 
 		if ( ! $found ) {
 			// 新しいものを先頭に置く (2026-09-13 の指定).
-			// 並び順は優先順位も兼ねていて、同じ記事に複数当たったときは
-			// 上にあるものが出る. 作りたてが最優先になるのは自然だし、
-			// 増えても一覧の先頭で見つかる. 順番は行をドラッグして変えられる.
+			// 同じ狭さの当て先では一覧の上にあるものが先になる.
+			// 順番は行をドラッグして変えられる.
 			array_unshift( $all, $campaign );
 		}
 

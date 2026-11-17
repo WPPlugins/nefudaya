@@ -116,6 +116,10 @@ class Nefudaya_Output_Cta {
 	/**
 	 * CTA 1 件の HTML.
 	 *
+	 * 見出し要素 (h1〜h6) を出さない. CTA は本文に入るので、見出しにすると
+	 * テーマの目次にセールの案内が項目として並ぶ. タイトルの文字の大きさ・太さ・余白・
+	 * 行の高さは front.css の `.nfy-cta-wrap .nfy-cta-title` が !important で決めている.
+	 *
 	 * @param array $campaign キャンペーン.
 	 * @return string
 	 */
@@ -126,20 +130,37 @@ class Nefudaya_Output_Cta {
 			return '';
 		}
 
-		$cta      = $campaign['cta'];
-		$period   = $campaign['period_text'];
-		$coupons  = $campaign['coupons'];
-		$extra    = $campaign['extra_coupons'];
-		$dom_id   = 'nfy-cta-' . $campaign['id'];
-		$toggle   = $dom_id . '-more';
-		$ribbon   = '' !== $cta['ribbon_text']
+		$cta         = $campaign['cta'];
+		$period      = $campaign['period_text'];
+		$coupons     = $campaign['coupons'];
+		$extra       = $campaign['extra_coupons'];
+		$has_coupons = ! empty( $coupons ) || ! empty( $extra );
+		// コードの無いカード (値段の一覧) だけなら、コピーの案内・既定のキャッチコピー・注意書きを出さない.
+		$has_codes = Nefudaya_Campaign::has_coupon_code( $campaign );
+		$notes     = array();
+
+		if ( $has_codes ) {
+			if ( '' !== $period ) {
+				/* translators: %s: sale period text. */
+				$notes[] = sprintf( esc_html__( '* Coupon valid period: %s', 'nefudaya' ), esc_html( $period ) );
+			}
+			$notes[] = esc_html__( '* Coupons cannot be used on some products not participating in the campaign.', 'nefudaya' );
+			// 為替の注意書きもコードがあるときだけ. コードの無いセールで外貨の値段を出すときは説明文に書く.
+			// 並びは期間・対象外・為替・先着の順のまま.
+			$notes[] = esc_html__( '* Listed prices are for reference only and may differ from the actual amount due to exchange rate fluctuations.', 'nefudaya' );
+
+			$notes[] = esc_html__( '* Coupons are first-come, first-served — use them early.', 'nefudaya' );
+		}
+		$dom_id      = 'nfy-cta-' . $campaign['id'];
+		$toggle      = $dom_id . '-more';
+		$ribbon      = '' !== $cta['ribbon_text']
 			/* translators: %s: sale name. */
 			? $cta['ribbon_text'] : sprintf( __( '🎉 %s is on now!', 'nefudaya' ), $name );
-		$catch    = '' !== $cta['catchphrase'] ? $cta['catchphrase'] : __( 'Save even more with great coupons!', 'nefudaya' );
-		$button   = '' !== $cta['button_text']
+		$catch       = '' !== $cta['catchphrase'] ? $cta['catchphrase'] : ( $has_codes ? __( 'Save even more with great coupons!', 'nefudaya' ) : '' );
+		$button      = '' !== $cta['button_text']
 			/* translators: %s: sale name. */
 			? $cta['button_text'] : sprintf( __( '🛒 Go to %s', 'nefudaya' ), $name );
-		$url      = '' !== $campaign['affiliate_url'] ? $campaign['affiliate_url'] : '#';
+		$url         = '' !== $campaign['affiliate_url'] ? $campaign['affiliate_url'] : '#';
 
 		ob_start();
 		?>
@@ -175,7 +196,7 @@ class Nefudaya_Output_Cta {
 						</div>
 					<?php endif; ?>
 
-					<h3 class="nfy-cta-title"><?php echo esc_html( $name ); ?><br><?php echo esc_html( $catch ); ?></h3>
+					<div class="nfy-cta-title"><?php echo esc_html( $name ); ?><?php echo '' !== $catch ? '<br>' . esc_html( $catch ) : ''; ?></div>
 
 					<?php if ( '' !== $cta['description'] ) : ?>
 						<p class="nfy-cta-description"><?php echo wp_kses_post( $cta['description'] ); ?></p>
@@ -191,7 +212,7 @@ class Nefudaya_Output_Cta {
 						</p>
 					<?php endif; ?>
 
-					<?php if ( ! empty( $coupons ) ) : ?>
+					<?php if ( $has_coupons ) : ?>
 						<div class="nfy-cta-coupon-section">
 							<?php if ( '' !== $cta['coupon_heading'] ) : ?>
 								<p class="nfy-cta-coupon-heading"><?php echo esc_html( $cta['coupon_heading'] ); ?></p>
@@ -201,12 +222,12 @@ class Nefudaya_Output_Cta {
 							<?php endif; ?>
 
 							<div class="nfy-cta-coupon-grid">
-								<?php foreach ( $coupons as $coupon ) : ?>
+								<?php foreach ( ! empty( $coupons ) ? $coupons : $extra as $coupon ) : ?>
 									<?php self::coupon_card( $coupon ); ?>
 								<?php endforeach; ?>
 							</div>
 
-							<?php if ( ! empty( $extra ) ) : ?>
+							<?php if ( ! empty( $coupons ) && ! empty( $extra ) ) : ?>
 								<input type="checkbox" id="<?php echo esc_attr( $toggle ); ?>" class="nfy-cta-more-toggle">
 								<div class="nfy-cta-more-coupons">
 									<?php foreach ( $extra as $coupon ) : ?>
@@ -214,8 +235,13 @@ class Nefudaya_Output_Cta {
 									<?php endforeach; ?>
 								</div>
 								<label for="<?php echo esc_attr( $toggle ); ?>" class="nfy-cta-more-label">
-									<span class="nfy-more-text"><?php esc_html_e( '+ Show all coupons', 'nefudaya' ); ?></span>
-									<span class="nfy-less-text"><?php esc_html_e( '− Hide coupons', 'nefudaya' ); ?></span>
+									<?php if ( $has_codes ) : ?>
+										<span class="nfy-more-text"><?php esc_html_e( '+ Show all coupons', 'nefudaya' ); ?></span>
+										<span class="nfy-less-text"><?php esc_html_e( '− Hide coupons', 'nefudaya' ); ?></span>
+									<?php else : ?>
+										<span class="nfy-more-text"><?php esc_html_e( '+ Show all', 'nefudaya' ); ?></span>
+										<span class="nfy-less-text"><?php esc_html_e( '− Show less', 'nefudaya' ); ?></span>
+									<?php endif; ?>
 								</label>
 							<?php endif; ?>
 						</div>
@@ -225,24 +251,17 @@ class Nefudaya_Output_Cta {
 				<div class="nfy-cta-button-wrap">
 					<a href="<?php echo esc_url( $url ); ?>" class="nfy-cta-button" target="_blank" rel="nofollow sponsored noopener noreferrer">
 						<?php echo esc_html( $button ); ?>
-						<span class="nfy-cta-button-sub"><?php esc_html_e( 'Copy the coupon code and enter it at checkout!', 'nefudaya' ); ?></span>
+						<?php if ( $has_codes ) : ?>
+							<span class="nfy-cta-button-sub"><?php esc_html_e( 'Copy the coupon code and enter it at checkout!', 'nefudaya' ); ?></span>
+						<?php endif; ?>
 					</a>
 				</div>
 
-				<div class="nfy-cta-notes">
-					<?php
-					if ( '' !== $period ) {
-						/* translators: %s: sale period text. */
-						printf( esc_html__( '* Coupon valid period: %s', 'nefudaya' ), esc_html( $period ) );
-						echo '<br>';
-					}
-					esc_html_e( '* Coupons cannot be used on some products not participating in the campaign.', 'nefudaya' );
-					echo '<br>';
-					esc_html_e( '* Listed prices are for reference only and may differ from the actual amount due to exchange rate fluctuations.', 'nefudaya' );
-					echo '<br>';
-					esc_html_e( '* Coupons are first-come, first-served — use them early.', 'nefudaya' );
-					?>
-				</div>
+				<?php if ( $has_codes ) : ?>
+					<div class="nfy-cta-notes">
+						<?php echo wp_kses_post( implode( '<br>', $notes ) ); ?>
+					</div>
+				<?php endif; ?>
 			</div>
 		</div>
 		<?php
@@ -252,13 +271,17 @@ class Nefudaya_Output_Cta {
 	/**
 	 * クーポン 1 枚.
 	 *
+	 * コードが空のカードは、コードの札 (押すとコピーされる) を出さず、割引と条件だけを出す.
+	 *
 	 * @param array $coupon `{ code, label, note }`.
 	 * @return void
 	 */
 	private static function coupon_card( $coupon ) {
 		?>
 		<div class="nfy-cta-coupon-card">
-			<span class="nfy-cta-coupon-code" data-code="<?php echo esc_attr( $coupon['code'] ); ?>"><?php echo esc_html( $coupon['code'] ); ?></span>
+			<?php if ( '' !== $coupon['code'] ) : ?>
+				<span class="nfy-cta-coupon-code" data-code="<?php echo esc_attr( $coupon['code'] ); ?>"><?php echo esc_html( $coupon['code'] ); ?></span>
+			<?php endif; ?>
 			<?php if ( '' !== $coupon['label'] ) : ?>
 				<div class="nfy-cta-coupon-discount"><?php echo esc_html( $coupon['label'] ); ?></div>
 			<?php endif; ?>

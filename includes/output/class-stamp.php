@@ -9,7 +9,7 @@
  * 両方とも `.sale-stamp` を使っていたので、同時に有効だと二重に載っていた.
  *
  * 優先順位: 記事メタ (`_nefudaya_stamp`) > キャンペーン. 同じ記事に複数のキャンペーンが
- * 当たったときは並び順が先の 1 つだけ (1 記事 1 スタンプ).
+ * 当たったときは当て先が狭いもの、同じ狭さなら並び順が先の 1 つだけ (1 記事 1 スタンプ).
  *
  * @package Nefudaya
  */
@@ -49,7 +49,8 @@ class Nefudaya_Output_Stamp {
 			return self::$cache;
 		}
 
-		$by_post = array();
+		$by_post          = array();
+		$by_post_priority = array();
 
 		// 1. キャンペーン由来.
 		foreach ( Nefudaya_Repository::live() as $campaign ) {
@@ -57,12 +58,14 @@ class Nefudaya_Output_Stamp {
 				continue;
 			}
 
+			$priority = Nefudaya_Targeting::priority( $campaign );
 			foreach ( Nefudaya_Targeting::target_post_ids( $campaign ) as $post_id ) {
-				if ( isset( $by_post[ $post_id ] ) ) {
-					continue; // 1 記事 1 スタンプ. 並び順が先のものが勝つ.
+				if ( isset( $by_post_priority[ $post_id ] ) && $by_post_priority[ $post_id ] <= $priority ) {
+					continue; // 同じ狭さなら一覧で先のものが勝つ.
 				}
 
-				$by_post[ $post_id ] = self::entry( $post_id, $campaign['stamp'], $campaign['starts_at'], $campaign['ends_at'] );
+				$by_post[ $post_id ]          = self::entry( $post_id, $campaign['stamp'], $campaign['starts_at'], $campaign['ends_at'] );
+				$by_post_priority[ $post_id ] = $priority;
 			}
 		}
 

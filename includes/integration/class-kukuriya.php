@@ -96,10 +96,7 @@ class Nefudaya_Integration_Kukuriya {
 				continue;
 			}
 
-			$coupon = isset( $campaign['coupons'][0] ) ? $campaign['coupons'][0] : array(
-				'code'  => '',
-				'label' => '',
-			);
+			$coupon = self::first_coded_coupon( $campaign['coupons'] );
 
 			$campaigns[] = array(
 				'id'                => self::ID_PREFIX . $campaign['id'],
@@ -128,6 +125,30 @@ class Nefudaya_Integration_Kukuriya {
 		}
 
 		return $campaigns;
+	}
+
+	/**
+	 * Pro の商品カードに渡すクーポン (コードの入った最初の 1 枚).
+	 *
+	 * コードの無いカード (CTA の値段の一覧) は、商品カードのクーポンにしない.
+	 *
+	 * @param array $coupons キャンペーンの `coupons`.
+	 * @return array `{ code, label }`. 無ければどちらも空.
+	 */
+	private static function first_coded_coupon( $coupons ) {
+		foreach ( (array) $coupons as $coupon ) {
+			if ( is_array( $coupon ) && isset( $coupon['code'] ) && '' !== $coupon['code'] ) {
+				return array(
+					'code'  => $coupon['code'],
+					'label' => isset( $coupon['label'] ) ? $coupon['label'] : '',
+				);
+			}
+		}
+
+		return array(
+			'code'  => '',
+			'label' => '',
+		);
 	}
 
 	/**

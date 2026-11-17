@@ -1,10 +1,10 @@
-=== Nefudaya ===
+=== Nefudaya – Sale Announcements ===
 Contributors: piftoworks
 Tags: sale, coupon, notification bar, countdown, affiliate
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.1
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,7 +31,7 @@ A campaign has one start and one end. Everything it feeds appears and disappears
 
 By the shortcode, by category, by tag, by a custom taxonomy, by a keyword in the title or body, by specific post IDs, or everywhere.
 
-= Sixteen colour schemes =
+= Twenty-two colour schemes =
 
 Each scheme carries a dark face for the bar and CTA and a light face for the sale list, so the two read as one design without being the same colour. A section heading in the list can switch scheme for the products underneath it.
 
@@ -68,7 +68,7 @@ From the URLs you enter, hotlinked from wherever they live. You can also choose 
 
 = Can I run more than one campaign at a time? =
 
-Yes. Every matching campaign contributes its CTA and its list. The bar and the stamp are limited to one per page and one per post, and the campaign nearer the top of the list wins — drag the rows to change that.
+Yes. Every matching campaign contributes its CTA and its list, with the most specific target first. The bar and the stamp are limited to one per page and one per post. When several campaigns match, the most specific target wins; for equally specific targets, the one nearer the top of the list wins. Drag the rows to change the order within a tie.
 
 = The stamp is not showing on my theme. =
 
@@ -85,6 +85,12 @@ Yes, but it is not required. The two work together in two separate ways:
 * With **Kukuriya Pro** active, a campaign here can drive the badges, countdowns and coupons on Kukuriya's product cards.
 * With **Kukuriya** (the free plugin, 0.15.0 or later) active, a row in the sale list can take its name, image and link from a Kukuriya product. Only the fields you leave empty are filled, and the link is the same one as the product card's buy button. Prices are never copied from Kukuriya: Kukuriya only shows a store's price for 24 hours after fetching it, and a sale list can sit in a page cache for longer, so enter the sale price yourself.
 
+= Can campaigns appear in the Coyomi archive calendar? =
+
+Yes, with **Coyomi** (0.3.0 or later) active. Nothing is added until you turn it on for a campaign: on the campaign's **Public calendar** tab, switch on **Show in the public calendar**. Every day of the campaign is then marked in the calendar under the sale name from the Basics tab, for the days within 90 days of today.
+
+The days can link to a post on your own site, such as the page with your sale list; enter its ID. While that post is not published or has a password, the days are shown without a link. The affiliate link is never used there, because calendar links carry no `rel="sponsored"`. A campaign needs a sale name, a start and an end to appear. Without Coyomi the tab is not shown and nothing changes.
+
 == Screenshots ==
 
 1. The campaign list, with status, period and which outputs are on.
@@ -95,41 +101,20 @@ Yes, but it is not required. The two work together in two separate ways:
 
 == Changelog ==
 
-= 1.2.1 =
-* Fixed: when a post linked to another post in its text, the other post's stamp could appear on the featured image of the post being read. Stamps from other posts now appear only on their own cards in post lists and related posts.
-* Fixed: saving a campaign while Kukuriya Pro was inactive reset its product card settings (badge, countdown, target store). They are now kept.
+= 1.3.0 =
+* Added: a campaign can mark its days in the archive calendar of Coyomi (0.3.0 or later). It is off by default and switched on per campaign on the new Public calendar tab, which appears only while Coyomi is active.
+* Added: the `nefudaya_campaigns_saved` action. It fires once after campaigns are saved, deleted, duplicated, reordered or switched on or off, with all campaigns as its argument.
+* Added: a coupon row can be saved without a code to list a price. A row without a code shows no code to copy.
+* Changed: when no coupon row has a code, the CTA shows no default catchphrase, no hint inside the button and no notes below it, including the exchange rate note. A catchphrase you enter always appears.
+* Changed: campaigns targeting specific posts or other narrower matches appear first.
+* Changed: notification bars and stamps use the same campaign order.
+* Changed: in a post with `[nefudaya_cta id="…"]`, the shortcode target matches only the campaign with that ID.
+* Changed: the CTA title is no longer a heading, so a theme's table of contents does not list it.
+* Changed: the plugin is listed as "Nefudaya – Sale Announcements". The folder, the text domain and the settings stay the same.
 
-= 1.2.0 =
-* Changed: every name the plugin stores or registers now starts with `nefudaya_` (options, post meta, transients, admin actions, script data). The shortcodes are now `[nefudaya_cta]` and `[nefudaya_showcase]`.
-* Removed: the importer for the three earlier in-house plugins, its admin notice, and the `[sale_cta]` / `[sale_showcase]` aliases.
-
-= 1.1.0 =
-* Fixed: a sale list row linked to a Kukuriya product now really takes its name, image and link from that product. It read data that Kukuriya does not store, so nothing was filled in. The link is the one Kukuriya's product card uses for its buy button; a plain product URL is never used. Requires Kukuriya 0.15.0 or later.
-* Changed: the sale price of a row is no longer copied from Kukuriya. Store prices are only valid for a short time and a sale list can be cached, so enter the sale price yourself.
-* Changed: the old hook name for Kukuriya Pro (`bcore/sale/campaigns`) is no longer used. Current versions of Kukuriya Pro read `kukuriya_sale_campaigns`.
-* Changed: the plugin's own filters now start with `nefudaya_` instead of `nfy_`: `nefudaya_place_selectors`, `nefudaya_thumb_selectors`, `nefudaya_post_types`, `nefudaya_stamp_places` and `nefudaya_default_stamp_scale`.
-* Added: Kukuriya product cards can show seconds in the countdown, a label for it, and start the countdown only in the last days of a campaign.
-* Added: the sale list no longer has to belong to a campaign; it can be placed on its own.
-* Changed: every on/off setting is now a two-part "Off | On" switch, and a shortcode can be copied with one click.
-* Fixed: the ribbon's two lines are no longer dropped because of the ribbon's size, and its text shrinks correctly.
-
-= 1.0.0 =
-* First release. Merges Sale Campaign, Sale Showcase and Sale Stamp into a single plugin with one campaign record behind all four outputs.
-* Imports settings from all three on activation; `[sale_cta]` and `[sale_showcase]` continue to work.
-* Sixteen colour schemes, each with a dark face for the bar and CTA and a light face for the sale list.
-* Product images can now be chosen from the Media Library as well as entered as a URL.
-* Campaigns can be targeted at specific post IDs.
+Older entries are in `changelog.txt`.
 
 == Upgrade Notice ==
 
-= 1.2.1 =
-Stops a post from showing another post's stamp on its own featured image, and keeps product card settings when a campaign is saved without Kukuriya Pro.
-
-= 1.2.0 =
-Shortcodes are renamed to `[nefudaya_cta]` and `[nefudaya_showcase]`, and stored settings use new names.
-
-= 1.1.0 =
-Sale list rows linked to a Kukuriya product are now filled with its name, image and link (Kukuriya 0.15.0 or later). The sale price is no longer copied; enter it yourself.
-
-= 1.0.0 =
-First release. If you are running Sale Campaign, Sale Showcase or Sale Stamp, activate Nefudaya first — your settings are imported automatically — then deactivate the old plugins.
+= 1.3.0 =
+Campaigns can now appear in the Coyomi archive calendar. This is off by default and set per campaign. A CTA with no coupon code no longer shows the default catchphrase or the notes below the button.

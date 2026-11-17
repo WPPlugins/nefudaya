@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name:       Nefudaya
+ * Plugin Name:       Nefudaya – Sale Announcements
  * Description:       Announce limited-time sales in one place: notification bar, CTA box, sale list page and thumbnail stamps, all from a single campaign entry.
- * Version:           1.2.1
+ * Version:           1.3.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Pifto Works
@@ -23,7 +23,7 @@ if ( defined( 'NEFUDAYA_FILE' ) ) {
 define( 'NEFUDAYA_FILE', __FILE__ );
 define( 'NEFUDAYA_DIR', plugin_dir_path( __FILE__ ) );
 define( 'NEFUDAYA_URL', plugin_dir_url( __FILE__ ) );
-define( 'NEFUDAYA_VERSION', '1.2.1' );
+define( 'NEFUDAYA_VERSION', '1.3.0' );
 define( 'NEFUDAYA_MIN_PHP', '7.4' );
 
 if ( version_compare( PHP_VERSION, NEFUDAYA_MIN_PHP, '<' ) ) {
@@ -44,6 +44,10 @@ if ( version_compare( PHP_VERSION, NEFUDAYA_MIN_PHP, '<' ) ) {
 }
 
 require_once NEFUDAYA_DIR . 'includes/autoload.php';
+
+// Coyomi のカレンダーに出した予定を、有効化・停止に合わせて出し直す.
+register_activation_hook( __FILE__, array( 'Nefudaya_Integration_Coyomi', 'activate' ) );
+register_deactivation_hook( __FILE__, array( 'Nefudaya_Integration_Coyomi', 'deactivate' ) );
 
 add_action(
 	'plugins_loaded',

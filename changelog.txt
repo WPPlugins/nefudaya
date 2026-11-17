@@ -1,0 +1,28 @@
+== Changelog ==
+
+The latest release is in readme.txt.
+
+= 1.2.1 =
+* Fixed: when a post linked to another post in its text, the other post's stamp could appear on the featured image of the post being read. Stamps from other posts now appear only on their own cards in post lists and related posts.
+* Fixed: saving a campaign while Kukuriya Pro was inactive reset its product card settings (badge, countdown, target store). They are now kept.
+
+= 1.2.0 =
+* Changed: every name the plugin stores or registers now starts with `nefudaya_` (options, post meta, transients, admin actions, script data). The shortcodes are now `[nefudaya_cta]` and `[nefudaya_showcase]`.
+* Removed: the importer for the three earlier in-house plugins, its admin notice, and the `[sale_cta]` / `[sale_showcase]` aliases.
+
+= 1.1.0 =
+* Fixed: a sale list row linked to a Kukuriya product now really takes its name, image and link from that product. It read data that Kukuriya does not store, so nothing was filled in. The link is the one Kukuriya's product card uses for its buy button; a plain product URL is never used. Requires Kukuriya 0.15.0 or later.
+* Changed: the sale price of a row is no longer copied from Kukuriya. Store prices are only valid for a short time and a sale list can be cached, so enter the sale price yourself.
+* Changed: the old hook name for Kukuriya Pro (`bcore/sale/campaigns`) is no longer used. Current versions of Kukuriya Pro read `kukuriya_sale_campaigns`.
+* Changed: the plugin's own filters now start with `nefudaya_` instead of `nfy_`: `nefudaya_place_selectors`, `nefudaya_thumb_selectors`, `nefudaya_post_types`, `nefudaya_stamp_places` and `nefudaya_default_stamp_scale`.
+* Added: Kukuriya product cards can show seconds in the countdown, a label for it, and start the countdown only in the last days of a campaign.
+* Added: the sale list no longer has to belong to a campaign; it can be placed on its own.
+* Changed: every on/off setting is now a two-part "Off | On" switch, and a shortcode can be copied with one click.
+* Fixed: the ribbon's two lines are no longer dropped because of the ribbon's size, and its text shrinks correctly.
+
+= 1.0.0 =
+* First release. Merges Sale Campaign, Sale Showcase and Sale Stamp into a single plugin with one campaign record behind all four outputs.
+* Imports settings from all three on activation; `[sale_cta]` and `[sale_showcase]` continue to work.
+* Sixteen colour schemes, each with a dark face for the bar and CTA and a light face for the sale list.
+* Product images can now be chosen from the Media Library as well as entered as a URL.
+* Campaigns can be targeted at specific post IDs.

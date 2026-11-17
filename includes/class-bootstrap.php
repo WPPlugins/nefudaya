@@ -41,6 +41,9 @@ class Nefudaya_Bootstrap {
 		// Kukuriya Pro があればキャンペーンを流し込む. 無ければフィルタが呼ばれないだけ.
 		Nefudaya_Integration_Kukuriya::init();
 
+		// Coyomi があれば、選んだキャンペーンの日を予定として出す. 無ければフィルタが呼ばれないだけ.
+		Nefudaya_Integration_Coyomi::init();
+
 		// 対象記事の走査結果は記事の保存で変わる.
 		add_action( 'save_post', array( 'Nefudaya_Targeting', 'flush_cache' ) );
 		add_action( 'save_post', array( 'Nefudaya_Output_Showcase', 'flush_cache' ) );

@@ -35,6 +35,30 @@ class Nefudaya_Targeting {
 	}
 
 	/**
+	 * 当て先の狭さ。小さい値ほど先に表示する.
+	 *
+	 * キャンペーンの target は type を一つだけ持つため、その種類が実際に
+	 * 一致した条件になる.
+	 *
+	 * @param array $campaign キャンペーン.
+	 * @return int
+	 */
+	public static function priority( $campaign ) {
+		$type = isset( $campaign['target']['type'] ) ? $campaign['target']['type'] : 'shortcode';
+		$ranks = array(
+			'post_ids'  => 0,
+			'shortcode' => 1,
+			'category'  => 2,
+			'tag'       => 2,
+			'taxonomy'  => 2,
+			'keyword'   => 3,
+			'all'       => 4,
+		);
+
+		return isset( $ranks[ $type ] ) ? $ranks[ $type ] : 4;
+	}
+
+	/**
 	 * 対象の指定方法 (表示名つき).
 	 *
 	 * @return array<string, string>
@@ -69,8 +93,24 @@ class Nefudaya_Targeting {
 		switch ( $type ) {
 			case 'shortcode':
 				foreach ( Nefudaya_Bootstrap::shortcode_tags() as $tag ) {
-					if ( has_shortcode( $post->post_content, $tag ) ) {
-						return true;
+					if ( ! has_shortcode( $post->post_content, $tag ) ) {
+						continue;
+					}
+
+					preg_match_all( '/' . get_shortcode_regex( array( $tag ) ) . '/', $post->post_content, $shortcodes, PREG_SET_ORDER );
+					foreach ( $shortcodes as $shortcode ) {
+						if ( $tag !== $shortcode[2] || ( '[' === $shortcode[1] && ']' === $shortcode[6] ) ) {
+							continue;
+						}
+
+						$atts = shortcode_parse_atts( $shortcode[3] );
+						if ( ! is_array( $atts ) || ! isset( $atts['id'] ) || '' === $atts['id'] ) {
+							return true;
+						}
+
+						if ( isset( $campaign['id'] ) && $campaign['id'] === $atts['id'] ) {
+							return true;
+						}
 					}
 				}
 				return false;
@@ -143,7 +183,14 @@ class Nefudaya_Targeting {
 		$type   = isset( $target['type'] ) ? $target['type'] : 'shortcode';
 		$limit  = Nefudaya_Repository::scan_limit();
 		$types  = Nefudaya_Repository::post_types();
-		$hash   = md5( (string) wp_json_encode( array( $target, $limit, $types ) ) );
+		$key    = array( $target, $limit, $types );
+
+		// ショートコードの判定は本文の id とキャンペーンの ID を比べるので、キャンペーンごとに分ける.
+		if ( 'shortcode' === $type ) {
+			$key[] = isset( $campaign['id'] ) ? (string) $campaign['id'] : '';
+		}
+
+		$hash = md5( (string) wp_json_encode( $key ) );
 
 		$cache = get_transient( self::CACHE_KEY );
 		if ( is_array( $cache ) && isset( $cache[ $hash ] ) && is_array( $cache[ $hash ] ) ) {

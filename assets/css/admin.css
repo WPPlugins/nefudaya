@@ -269,6 +269,13 @@
     font-size: 12px;
 }
 
+/* 公開カレンダー (Coyomi) のタブの案内. リンク先と、出ない理由. */
+.nfy-calendar-notes {
+    margin: 8px 0 0 1.5em;
+    list-style: disc;
+    color: #50575e;
+}
+
 /* 画像欄.
    URL の欄とボタンを横に並べるが、狭いところ (記事のメタボックス等) では
    ボタンが次の行へ落ちるようにする。1 行に詰め込むと URL の欄が

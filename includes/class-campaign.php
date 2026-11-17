@@ -248,6 +248,12 @@ class Nefudaya_Campaign {
 				'countdown_within' => 0,
 				'target_store'    => '',
 			),
+			// Coyomi (読者向けのアーカイブカレンダー) に予定として出すか (設計書 §8.6).
+			// 既定は出さない. リンク先は URL ではなく投稿 ID で持ち、集計のたびに解決する.
+			'coyomi'        => array(
+				'enabled' => 0,
+				'post_id' => 0,
+			),
 		);
 	}
 
@@ -327,6 +333,10 @@ class Nefudaya_Campaign {
 			? max( 0, min( 2592000, (int) $kukuriya['countdown_within'] ) )
 			: 0;
 		$out['kukuriya']['target_store']      = self::text( isset( $kukuriya['target_store'] ) ? $kukuriya['target_store'] : '', 40 );
+
+		$coyomi                   = isset( $input['coyomi'] ) && is_array( $input['coyomi'] ) ? $input['coyomi'] : array();
+		$out['coyomi']['enabled'] = self::bool( isset( $coyomi['enabled'] ) ? $coyomi['enabled'] : 0 );
+		$out['coyomi']['post_id'] = isset( $coyomi['post_id'] ) && is_numeric( $coyomi['post_id'] ) ? max( 0, (int) $coyomi['post_id'] ) : 0;
 
 		return $out;
 	}
@@ -431,6 +441,10 @@ class Nefudaya_Campaign {
 	/**
 	 * クーポンの配列.
 	 *
+	 * コードが空でも割引 (label) があれば残す. コードの無いカードは、CTA で
+	 * 値段の一覧として出す (コピーの札と、クーポンの説明・注意書きを出さない).
+	 * コードも割引も空の行は、編集画面が送ってくる空の行なので捨てる.
+	 *
 	 * @param mixed $coupons 入力.
 	 * @return array
 	 */
@@ -446,20 +460,45 @@ class Nefudaya_Campaign {
 				continue;
 			}
 
-			$code = self::text( isset( $coupon['code'] ) ? $coupon['code'] : '', 40 );
+			$code  = self::text( isset( $coupon['code'] ) ? $coupon['code'] : '', 40 );
+			$label = self::text( isset( $coupon['label'] ) ? $coupon['label'] : '', 60 );
 
-			if ( '' === $code ) {
+			if ( '' === $code && '' === $label ) {
 				continue;
 			}
 
 			$out[] = array(
 				'code'  => $code,
-				'label' => self::text( isset( $coupon['label'] ) ? $coupon['label'] : '', 60 ),
+				'label' => $label,
 				'note'  => self::text( isset( $coupon['note'] ) ? $coupon['note'] : '', 120 ),
 			);
 		}
 
 		return $out;
+	}
+
+	/**
+	 * コードの入ったクーポンがあるか.
+	 *
+	 * コードの無いカード (値段の一覧) だけのときは false.
+	 *
+	 * @param array $campaign sanitize 済みのキャンペーン.
+	 * @return bool
+	 */
+	public static function has_coupon_code( $campaign ) {
+		foreach ( array( 'coupons', 'extra_coupons' ) as $group ) {
+			if ( empty( $campaign[ $group ] ) || ! is_array( $campaign[ $group ] ) ) {
+				continue;
+			}
+
+			foreach ( $campaign[ $group ] as $coupon ) {
+				if ( is_array( $coupon ) && isset( $coupon['code'] ) && '' !== $coupon['code'] ) {
+					return true;
+				}
+			}
+		}
+
+		return false;
 	}
 
 	/**

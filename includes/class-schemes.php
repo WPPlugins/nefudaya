@@ -8,6 +8,8 @@
  *
  * 🔴 色の正本は `assets/css/front.css` 側にあり、このクラスはキーと表示名だけを持つ.
  *    ここに色を書くと CSS と二重管理になるため、値は持たせない.
+ *    例外はアクセント色 1 つだけ (ACCENTS). Coyomi へ渡す予定の色に PHP で要る.
+ *    front.css の `--nfy-accent` と食い違わないことは SchemesTest で見る.
  *
  * トークンは 2 層 (設計書 §4.1). 同じキーでも統合元では面の色が違っていたため
  * (例 sunset-orange: Campaign は暗いグラデーション背景、Showcase は #fff8f0)、
@@ -19,7 +21,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * 16 種の配色プリセット.
+ * 22 種の配色プリセット.
  */
 class Nefudaya_Schemes {
 
@@ -27,6 +29,36 @@ class Nefudaya_Schemes {
 	 * 既定のプリセット.
 	 */
 	const DEFAULT_SCHEME = 'dark-navy';
+
+	/**
+	 * 各プリセットのアクセント色 (front.css の `--nfy-accent` の写し).
+	 *
+	 * Coyomi の予定の印の色に使う (設計書 §8.6). CSS を直したらここも直す.
+	 */
+	const ACCENTS = array(
+		'dark-navy'     => '#e94560',
+		'natural-beige' => '#c4a265',
+		'sunset-orange' => '#e8611a',
+		'cherry-red'    => '#dc2626',
+		'ocean-blue'    => '#2563eb',
+		'forest-green'  => '#16a34a',
+		'royal-purple'  => '#7c3aed',
+		'midnight-dark' => '#e94560',
+		'cyber-neon'    => '#00d4ff',
+		'gold-rush'     => '#fbbf24',
+		'sakura-pink'   => '#ec4899',
+		'mono-modern'   => '#525252',
+		'terracotta'    => '#c2703e',
+		'indigo'        => '#4338ca',
+		'emerald'       => '#059669',
+		'lavender-mist' => '#8b5cf6',
+		'soft-white'    => '#4a6fa5',
+		'warm-gray'     => '#b0714a',
+		'calm-navy'     => '#1f3a68',
+		'sage-green'    => '#5c7a63',
+		'paper-beige'   => '#8a7355',
+		'quiet-slate'   => '#64748b',
+	);
 
 	/**
 	 * 統合元のキーから統合版のキーへの読み替え.
@@ -118,5 +150,17 @@ class Nefudaya_Schemes {
 	 */
 	public static function css_class( $scheme ) {
 		return 'nfy-scheme-' . self::normalize( $scheme );
+	}
+
+	/**
+	 * アクセント色 (`#rrggbb`).
+	 *
+	 * @param string $scheme プリセットのキー.
+	 * @return string
+	 */
+	public static function accent( $scheme ) {
+		$scheme = self::normalize( $scheme );
+
+		return isset( self::ACCENTS[ $scheme ] ) ? self::ACCENTS[ $scheme ] : self::ACCENTS[ self::DEFAULT_SCHEME ];
 	}
 }

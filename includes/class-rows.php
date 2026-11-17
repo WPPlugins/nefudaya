@@ -39,7 +39,7 @@ class Nefudaya_Rows {
 			<span class="nfy-handle dashicons dashicons-menu" aria-hidden="true"></span>
 			<input type="text" name="<?php echo esc_attr( $base ); ?>[code]"
 				value="<?php echo esc_attr( $coupon['code'] ); ?>"
-				placeholder="<?php esc_attr_e( 'Code', 'nefudaya' ); ?>" class="nfy-coupon-code-input">
+				placeholder="<?php esc_attr_e( 'Code (optional)', 'nefudaya' ); ?>" class="nfy-coupon-code-input">
 			<input type="text" name="<?php echo esc_attr( $base ); ?>[label]"
 				value="<?php echo esc_attr( $coupon['label'] ); ?>"
 				placeholder="<?php esc_attr_e( 'Discount', 'nefudaya' ); ?>">
