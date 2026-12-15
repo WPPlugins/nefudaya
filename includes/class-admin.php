@@ -261,8 +261,8 @@ class Nefudaya_Admin {
 			</td>
 			<td class="nfy-col-actions">
 				<a href="<?php echo esc_url( $edit ); ?>"><?php esc_html_e( 'Edit', 'nefudaya' ); ?></a>
-				<?php echo self::action_link( 'nefudaya_duplicate_campaign', $campaign['id'], __( 'Duplicate', 'nefudaya' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- 内部で escape 済み. ?>
-				<?php echo self::action_link( 'nefudaya_delete_campaign', $campaign['id'], __( 'Delete', 'nefudaya' ), true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- 内部で escape 済み. ?>
+				<?php self::print_action_link( 'nefudaya_duplicate_campaign', $campaign['id'], __( 'Duplicate', 'nefudaya' ) ); ?>
+				<?php self::print_action_link( 'nefudaya_delete_campaign', $campaign['id'], __( 'Delete', 'nefudaya' ), true ); ?>
 			</td>
 		</tr>
 		<?php
@@ -275,9 +275,9 @@ class Nefudaya_Admin {
 	 * @param string $id      キャンペーン ID.
 	 * @param string $label   表示文言.
 	 * @param bool   $confirm 確認ダイアログを出すか.
-	 * @return string
+	 * @return void
 	 */
-	private static function action_link( $action, $id, $label, $confirm = false ) {
+	private static function print_action_link( $action, $id, $label, $confirm = false ) {
 		$url = wp_nonce_url(
 			add_query_arg(
 				array(
@@ -289,11 +289,19 @@ class Nefudaya_Admin {
 			$action . '_' . $id
 		);
 
-		return sprintf(
-			'<a href="%1$s" class="%2$s"%3$s>%4$s</a>',
+		if ( $confirm ) {
+			printf(
+				'<a href="%1$s" class="nfy-delete-link" data-confirm="%2$s">%3$s</a>',
+				esc_url( $url ),
+				esc_attr( $label ),
+				esc_html( $label )
+			);
+			return;
+		}
+
+		printf(
+			'<a href="%1$s" class="">%2$s</a>',
 			esc_url( $url ),
-			$confirm ? 'nfy-delete-link' : '',
-			$confirm ? ' data-confirm="' . esc_attr( $label ) . '"' : '',
 			esc_html( $label )
 		);
 	}
@@ -429,11 +437,12 @@ class Nefudaya_Admin {
 	 * @return void
 	 */
 	public static function handle_save() {
-		self::guard( 'nefudaya_save_campaign' );
+		self::require_capability();
+		check_admin_referer( 'nefudaya_save_campaign' );
 
-		// nonce は直前の guard() で検証済み. 値は Nefudaya_Campaign::sanitize() が許可リストで洗うので、ここでは生の配列のまま渡す.
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.NonceVerification.Missing
-		$input = isset( $_POST['nefudaya'] ) ? wp_unslash( $_POST['nefudaya'] ) : array();
+		// 値は欄ごとに型が違う (文・URL・一部の HTML) ので、Nefudaya_Campaign::sanitize() が欄ごとの許可リストで洗う.
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- 直後の Nefudaya_Repository::save() が Nefudaya_Campaign::sanitize() を通す.
+		$input = isset( $_POST['nefudaya'] ) && is_array( $_POST['nefudaya'] ) ? wp_unslash( $_POST['nefudaya'] ) : array();
 		$saved = Nefudaya_Repository::save( $input );
 
 		self::redirect(
@@ -452,7 +461,8 @@ class Nefudaya_Admin {
 	 */
 	public static function handle_delete() {
 		$id = self::requested_id();
-		self::guard( 'nefudaya_delete_campaign_' . $id, 'GET' );
+		self::require_capability();
+		check_admin_referer( 'nefudaya_delete_campaign_' . $id );
 
 		Nefudaya_Repository::delete( $id );
 
@@ -466,7 +476,8 @@ class Nefudaya_Admin {
 	 */
 	public static function handle_duplicate() {
 		$id = self::requested_id();
-		self::guard( 'nefudaya_duplicate_campaign_' . $id, 'GET' );
+		self::require_capability();
+		check_admin_referer( 'nefudaya_duplicate_campaign_' . $id );
 
 		$campaign = Nefudaya_Repository::find( $id );
 
@@ -496,13 +507,12 @@ class Nefudaya_Admin {
 	 * @return void
 	 */
 	public static function handle_reorder() {
-		self::guard( 'nefudaya_reorder' );
+		self::require_capability();
+		check_admin_referer( 'nefudaya_reorder' );
 
 		$ids = array();
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- 直前の guard() で検証済み.
 		if ( isset( $_POST['ids'] ) && is_array( $_POST['ids'] ) ) {
-			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- 同上.
 			$ids = array_map( 'sanitize_key', wp_unslash( $_POST['ids'] ) );
 		}
 
@@ -517,11 +527,11 @@ class Nefudaya_Admin {
 	 * @return void
 	 */
 	public static function handle_save_settings() {
-		self::guard( 'nefudaya_save_settings' );
+		self::require_capability();
+		check_admin_referer( 'nefudaya_save_settings' );
 
-		// nonce は直前の guard() で検証済み. 値は save_settings() が型と範囲を整える.
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.NonceVerification.Missing
-		$input = isset( $_POST['nefudaya_settings'] ) ? wp_unslash( $_POST['nefudaya_settings'] ) : array();
+		// 欄はセレクタの一覧・投稿タイプ・数・チェックだけ. 型と範囲は save_settings() が整える.
+		$input = isset( $_POST['nefudaya_settings'] ) && is_array( $_POST['nefudaya_settings'] ) ? map_deep( wp_unslash( $_POST['nefudaya_settings'] ), 'sanitize_textarea_field' ) : array();
 
 		Nefudaya_Repository::save_settings( $input );
 
@@ -540,23 +550,14 @@ class Nefudaya_Admin {
 	// ---- 共通処理 ----
 
 	/**
-	 * 権限と nonce を見る.
+	 * 権限を見る. 無ければ止める (nonce は呼び出し元が check_admin_referer() で見る).
 	 *
-	 * @param string $nonce_action nonce のアクション名.
-	 * @param string $method       'POST' または 'GET'.
 	 * @return void
 	 */
-	private static function guard( $nonce_action, $method = 'POST' ) {
+	private static function require_capability() {
 		if ( ! current_user_can( self::CAPABILITY ) ) {
 			wp_die( esc_html__( 'You do not have permission to do this.', 'nefudaya' ) );
 		}
-
-		if ( 'GET' === $method ) {
-			check_admin_referer( $nonce_action );
-			return;
-		}
-
-		check_admin_referer( $nonce_action );
 	}
 
 	/**
@@ -565,7 +566,7 @@ class Nefudaya_Admin {
 	 * @return string
 	 */
 	private static function requested_id() {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 呼び出し元が直後に guard() で検証する.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 呼び出し元が直後に check_admin_referer() で検証する.
 		return isset( $_REQUEST['id'] ) ? sanitize_key( wp_unslash( $_REQUEST['id'] ) ) : '';
 	}
 

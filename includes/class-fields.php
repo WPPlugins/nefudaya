@@ -112,15 +112,15 @@ class Nefudaya_Fields {
 	 * @return void
 	 */
 	public static function switch_markup( $name, $checked, $id = '', $value = '1' ) {
-		// id は無いこともある (label で包むので必須ではない). 属性ごと組んでおくと
-		// HTML のなかで条件分岐せずに済み、余計な改行も入らない.
-		$id_attr = '' === $id ? '' : ' id="' . esc_attr( $id ) . '"';
+		// id は無いこともある (label で包むので必須ではない).
 		?>
 		<span class="nfy-switch">
 			<input type="checkbox" class="nfy-switch__input"
 				name="<?php echo esc_attr( $name ); ?>"
 				value="<?php echo esc_attr( $value ); ?>"
-				<?php echo $id_attr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- 上で esc_attr 済み. ?>
+				<?php if ( '' !== $id ) : ?>
+					id="<?php echo esc_attr( $id ); ?>"
+				<?php endif; ?>
 				<?php checked( (bool) $checked ); ?>>
 			<span class="nfy-switch__opt nfy-switch__opt--off" aria-hidden="true"><?php esc_html_e( 'Off', 'nefudaya' ); ?></span>
 			<span class="nfy-switch__opt nfy-switch__opt--on" aria-hidden="true"><?php esc_html_e( 'On', 'nefudaya' ); ?></span>

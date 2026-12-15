@@ -141,7 +141,7 @@ class Nefudaya_Schedule {
 	/**
 	 * フロントの `data-start` / `data-end` 用のミリ秒値.
 	 *
-	 * ページキャッシュがあっても時限が効くように、出力要素へ埋めて JS 側で表示を切り替える.
+	 * ページキャッシュがあっても時限どおりに切り替わるように、出力要素へ埋めて JS 側で表示を切り替える.
 	 *
 	 * @param string $datetime 日時文字列.
 	 * @return int 0 は「制限なし」.

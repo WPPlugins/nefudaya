@@ -199,6 +199,41 @@
 	/* ==================================================================
 	   2. CTA ボックス
 	   ================================================================== */
+	/**
+	 * バナーの箱の比を 1 枚目の画像の縦横比にする.
+	 *
+	 * 読めるまでと読めなかったときは CSS の 16:9 のまま. 2 枚目以降は 1 枚目の箱に
+	 * 合わせて切り抜くので、切り替えで高さは変わらない. 遅延読み込みのテーマが src に
+	 * 置く仮の画像 (data: の 1×1 など) は数えず、本物に替わった load を待つ.
+	 *
+	 * @param {Element}          banner .nfy-cta-banner
+	 * @param {HTMLImageElement} img    1 枚目
+	 */
+	function fitBanner( banner, img ) {
+		function apply() {
+			var src = img.currentSrc || img.src || '';
+
+			if ( 0 === src.indexOf( 'data:' ) || img.naturalWidth < 2 || img.naturalHeight < 2 ) {
+				return false;
+			}
+
+			banner.style.aspectRatio = img.naturalWidth + ' / ' + img.naturalHeight;
+			return true;
+		}
+
+		function onLoad() {
+			if ( apply() ) {
+				img.removeEventListener( 'load', onLoad );
+			}
+		}
+
+		if ( img.complete && apply() ) {
+			return;
+		}
+
+		img.addEventListener( 'load', onLoad );
+	}
+
 	function initCta() {
 		each( find( '.nfy-cta-wrapper' ), function ( wrapper ) {
 			watch( function () {
@@ -220,10 +255,14 @@
 			} );
 		} );
 
-		// バナー 2 枚のスライダー.
+		// 箱の比と、バナー 2 枚のスライダー.
 		each( find( '.nfy-cta-banner' ), function ( banner ) {
 			var imgs = banner.querySelectorAll( ':scope > img' );
 			var dots = banner.querySelectorAll( '.nfy-cta-banner-dots span' );
+
+			if ( imgs.length ) {
+				fitBanner( banner, imgs[ 0 ] );
+			}
 
 			if ( imgs.length < 2 ) {
 				return;

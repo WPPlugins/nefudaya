@@ -212,8 +212,16 @@ class Nefudaya_Meta_Box {
 			return;
 		}
 
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- 直後の Nefudaya_Campaign::stamp() が許可リストで洗う.
-		$input = isset( $_POST['nefudaya_stamp'] ) ? wp_unslash( $_POST['nefudaya_stamp'] ) : array();
+		// 欄は文と画像の URL だけ. 欄ごとに洗ってから、Nefudaya_Campaign::stamp() が許可リストで整える.
+		$input = array();
+		foreach ( array( 'enabled', 'toptext', 'text', 'subtext', 'style', 'position', 'color', 'scale_pc', 'scale_sp', 'start', 'end' ) as $key ) {
+			if ( isset( $_POST['nefudaya_stamp'][ $key ] ) ) {
+				$input[ $key ] = sanitize_text_field( wp_unslash( $_POST['nefudaya_stamp'][ $key ] ) );
+			}
+		}
+		if ( isset( $_POST['nefudaya_stamp']['image'] ) ) {
+			$input['image'] = esc_url_raw( wp_unslash( $_POST['nefudaya_stamp']['image'] ) );
+		}
 		$stamp = Nefudaya_Campaign::stamp( $input );
 
 		// 何も入っていなければ meta ごと消す (キャンペーン側の指定に戻す).

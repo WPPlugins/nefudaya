@@ -2,9 +2,9 @@
 Contributors: piftoworks
 Tags: sale, coupon, notification bar, countdown, affiliate
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -101,20 +101,13 @@ The days can link to a post on your own site, such as the page with your sale li
 
 == Changelog ==
 
-= 1.3.0 =
-* Added: a campaign can mark its days in the archive calendar of Coyomi (0.3.0 or later). It is off by default and switched on per campaign on the new Public calendar tab, which appears only while Coyomi is active.
-* Added: the `nefudaya_campaigns_saved` action. It fires once after campaigns are saved, deleted, duplicated, reordered or switched on or off, with all campaigns as its argument.
-* Added: a coupon row can be saved without a code to list a price. A row without a code shows no code to copy.
-* Changed: when no coupon row has a code, the CTA shows no default catchphrase, no hint inside the button and no notes below it, including the exchange rate note. A catchphrase you enter always appears.
-* Changed: campaigns targeting specific posts or other narrower matches appear first.
-* Changed: notification bars and stamps use the same campaign order.
-* Changed: in a post with `[nefudaya_cta id="…"]`, the shortcode target matches only the campaign with that ID.
-* Changed: the CTA title is no longer a heading, so a theme's table of contents does not list it.
-* Changed: the plugin is listed as "Nefudaya – Sale Announcements". The folder, the text domain and the settings stay the same.
+= 1.3.1 =
+* Fixed: the CTA banner area now follows the shape of the first banner, so banners that are not 16:9 are no longer cropped. 16:9 banners look the same as before.
+* Changed: saving a post's stamp settings and the plugin settings now cleans each field as it is read.
 
 Older entries are in `changelog.txt`.
 
 == Upgrade Notice ==
 
-= 1.3.0 =
-Campaigns can now appear in the Coyomi archive calendar. This is off by default and set per campaign. A CTA with no coupon code no longer shows the default catchphrase or the notes below the button.
+= 1.3.1 =
+CTA banners that are not 16:9 are now shown whole, so the banner area may become taller or shorter.

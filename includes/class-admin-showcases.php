@@ -193,8 +193,8 @@ class Nefudaya_Admin_Showcases {
 			<td><?php Nefudaya_Fields::shortcode( '[nefudaya_showcase id="' . $showcase['id'] . '"]' ); ?></td>
 			<td class="nfy-col-actions">
 				<a href="<?php echo esc_url( $edit ); ?>"><?php esc_html_e( 'Edit', 'nefudaya' ); ?></a>
-				<?php echo self::action_link( 'nefudaya_duplicate_showcase', $showcase['id'], __( 'Duplicate', 'nefudaya' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- 内部で escape 済み. ?>
-				<?php echo self::action_link( 'nefudaya_delete_showcase', $showcase['id'], __( 'Delete', 'nefudaya' ), true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- 内部で escape 済み. ?>
+				<?php self::print_action_link( 'nefudaya_duplicate_showcase', $showcase['id'], __( 'Duplicate', 'nefudaya' ) ); ?>
+				<?php self::print_action_link( 'nefudaya_delete_showcase', $showcase['id'], __( 'Delete', 'nefudaya' ), true ); ?>
 			</td>
 		</tr>
 		<?php
@@ -207,9 +207,9 @@ class Nefudaya_Admin_Showcases {
 	 * @param string $id      セール一覧の ID.
 	 * @param string $label   表示文言.
 	 * @param bool   $confirm 確認ダイアログを出すか.
-	 * @return string
+	 * @return void
 	 */
-	private static function action_link( $action, $id, $label, $confirm = false ) {
+	private static function print_action_link( $action, $id, $label, $confirm = false ) {
 		$url = wp_nonce_url(
 			add_query_arg(
 				array(
@@ -221,11 +221,19 @@ class Nefudaya_Admin_Showcases {
 			$action . '_' . $id
 		);
 
-		return sprintf(
-			'<a href="%1$s" class="%2$s"%3$s>%4$s</a>',
+		if ( $confirm ) {
+			printf(
+				'<a href="%1$s" class="nfy-delete-link" data-confirm="%2$s">%3$s</a>',
+				esc_url( $url ),
+				esc_attr( $label ),
+				esc_html( $label )
+			);
+			return;
+		}
+
+		printf(
+			'<a href="%1$s" class="">%2$s</a>',
 			esc_url( $url ),
-			$confirm ? 'nfy-delete-link' : '',
-			$confirm ? ' data-confirm="' . esc_attr( $label ) . '"' : '',
 			esc_html( $label )
 		);
 	}
@@ -257,11 +265,12 @@ class Nefudaya_Admin_Showcases {
 	 * @return void
 	 */
 	public static function handle_save() {
-		self::guard( 'nefudaya_save_showcase' );
+		self::require_capability();
+		check_admin_referer( 'nefudaya_save_showcase' );
 
-		// nonce は直前の guard() で検証済み. 値は Nefudaya_Showcase::sanitize() が許可リストで洗う.
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.NonceVerification.Missing
-		$input = isset( $_POST['nefudaya'] ) ? wp_unslash( $_POST['nefudaya'] ) : array();
+		// 値は欄ごとに型が違う (文・URL) ので、Nefudaya_Showcase::sanitize() が欄ごとの許可リストで洗う.
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- 直後の Nefudaya_Showcases::save() が Nefudaya_Showcase::sanitize() を通す.
+		$input = isset( $_POST['nefudaya'] ) && is_array( $_POST['nefudaya'] ) ? wp_unslash( $_POST['nefudaya'] ) : array();
 		$saved = Nefudaya_Showcases::save( $input );
 
 		self::redirect(
@@ -280,7 +289,8 @@ class Nefudaya_Admin_Showcases {
 	 */
 	public static function handle_delete() {
 		$id = self::requested_id();
-		self::guard( 'nefudaya_delete_showcase_' . $id );
+		self::require_capability();
+		check_admin_referer( 'nefudaya_delete_showcase_' . $id );
 
 		Nefudaya_Showcases::delete( $id );
 
@@ -294,7 +304,8 @@ class Nefudaya_Admin_Showcases {
 	 */
 	public static function handle_duplicate() {
 		$id = self::requested_id();
-		self::guard( 'nefudaya_duplicate_showcase_' . $id );
+		self::require_capability();
+		check_admin_referer( 'nefudaya_duplicate_showcase_' . $id );
 
 		$showcase = Nefudaya_Showcases::find( $id );
 
@@ -323,13 +334,12 @@ class Nefudaya_Admin_Showcases {
 	 * @return void
 	 */
 	public static function handle_reorder() {
-		self::guard( 'nefudaya_reorder_showcases' );
+		self::require_capability();
+		check_admin_referer( 'nefudaya_reorder_showcases' );
 
 		$ids = array();
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- 直前の guard() で検証済み.
 		if ( isset( $_POST['ids'] ) && is_array( $_POST['ids'] ) ) {
-			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- 同上.
 			$ids = array_map( 'sanitize_key', wp_unslash( $_POST['ids'] ) );
 		}
 
@@ -341,17 +351,14 @@ class Nefudaya_Admin_Showcases {
 	// ---- 共通処理 ----
 
 	/**
-	 * 権限と nonce を見る.
+	 * 権限を見る. 無ければ止める (nonce は呼び出し元が check_admin_referer() で見る).
 	 *
-	 * @param string $nonce_action nonce のアクション名.
 	 * @return void
 	 */
-	private static function guard( $nonce_action ) {
+	private static function require_capability() {
 		if ( ! current_user_can( Nefudaya_Admin::CAPABILITY ) ) {
 			wp_die( esc_html__( 'You do not have permission to do this.', 'nefudaya' ) );
 		}
-
-		check_admin_referer( $nonce_action );
 	}
 
 	/**
@@ -360,7 +367,7 @@ class Nefudaya_Admin_Showcases {
 	 * @return string
 	 */
 	private static function requested_id() {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 呼び出し元が直後に guard() で検証する.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 呼び出し元が直後に check_admin_referer() で検証する.
 		return isset( $_REQUEST['id'] ) ? sanitize_key( wp_unslash( $_REQUEST['id'] ) ) : '';
 	}
 

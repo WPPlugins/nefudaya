@@ -1239,7 +1239,9 @@ body.admin-bar .nfy-notify-bar {
     }
 }
 
-/* バナー */
+/* バナー
+   箱の比は front.js が 1 枚目の画像を読めたらその縦横比にする (style の aspect-ratio).
+   読み込む前・読めなかったとき・JS が無いときは 16:9 */
 .nfy-cta-banner {
     position: relative;
     width: 100%;

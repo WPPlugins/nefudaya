@@ -2,6 +2,17 @@
 
 The latest release is in readme.txt.
 
+= 1.3.0 =
+* Added: a campaign can mark its days in the archive calendar of Coyomi (0.3.0 or later). It is off by default and switched on per campaign on the new Public calendar tab, which appears only while Coyomi is active.
+* Added: the `nefudaya_campaigns_saved` action. It fires once after campaigns are saved, deleted, duplicated, reordered or switched on or off, with all campaigns as its argument.
+* Added: a coupon row can be saved without a code to list a price. A row without a code shows no code to copy.
+* Changed: when no coupon row has a code, the CTA shows no default catchphrase, no hint inside the button and no notes below it, including the exchange rate note. A catchphrase you enter always appears.
+* Changed: campaigns targeting specific posts or other narrower matches appear first.
+* Changed: notification bars and stamps use the same campaign order.
+* Changed: in a post with `[nefudaya_cta id="…"]`, the shortcode target matches only the campaign with that ID.
+* Changed: the CTA title is no longer a heading, so a theme's table of contents does not list it.
+* Changed: the plugin is listed as "Nefudaya – Sale Announcements". The folder, the text domain and the settings stay the same.
+
 = 1.2.1 =
 * Fixed: when a post linked to another post in its text, the other post's stamp could appear on the featured image of the post being read. Stamps from other posts now appear only on their own cards in post lists and related posts.
 * Fixed: saving a campaign while Kukuriya Pro was inactive reset its product card settings (badge, countdown, target store). They are now kept.
